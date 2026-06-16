@@ -38,7 +38,6 @@ class _DonasiScreenState extends State<DonasiScreen> {
         title: const Text("Pusat Sosial & Donasi", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF1B5E20),
         elevation: 0,
-        leading: const BackButton(color: Colors.white),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

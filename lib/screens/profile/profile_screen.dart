@@ -179,7 +179,7 @@ class ProfileScreen extends StatelessWidget {
             decoration: AppTheme.premiumShadowDecoration(context),
             child: const Column(
               children: [
-                _ContactItem(Icons.location_on_outlined, 'Jl. Haji Zainul No. 12, Jawa Timur'),
+                _ContactItem(Icons.location_on_outlined, 'Sumber Papan I, Larangan Badung, Kec. Palengaan'),
                 Divider(height: 24),
                 _ContactItem(Icons.phone_outlined, '+62 877-4767-9594'),
                 Divider(height: 24),

@@ -257,13 +257,7 @@ class _HomeContent extends StatelessWidget {
               _islamicItem(context, Icons.school, 'Pendidikan', const EducationScreen(), customOnTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const EducationScreen()));
               }),
-              _islamicItem(context, Icons.favorite, 'Sosial', const DonasiScreen(), customOnTap: () {
-                print("==================================================");
-                print("[NAVIGASI] Jalan pintas 'Sosial' ditekan pengguna.");
-                print("Tindakan   : Mengalihkan langsung ke Halaman Pusat Sosial & Donasi.");
-                print("==================================================");
-                Navigator.push(context, MaterialPageRoute(builder: (context) => const DonasiScreen()));
-              }),
+              _islamicItem(context, Icons.favorite, 'Sosial', const DonasiScreen()),
               _islamicItem(context, Icons.record_voice_over, 'Dakwah', const DakwahScreen()),
             ],
           ),
