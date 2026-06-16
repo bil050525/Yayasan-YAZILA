@@ -23,31 +23,31 @@ Aplikasi mobile berbasis Flutter untuk **Yayasan Zainul Ilah**, yang dirancang u
 - Setup repositori Git.
 - Membuat struktur folder (models, views, providers, widgets).
 
-#### [MODIFIKASI] [pubspec.yaml](file:///c:/Users/User/Desktop/yayasan/pubspec.yaml)
+#### [MODIFIKASI] [pubspec.yaml](file:///d:/yayasan/pubspec.yaml)
 - Menambahkan dependensi: `google_fonts`, `provider`, `intl`, `flutter_svg`, `cached_network_image`.
 
 ### Fase 2: Sistem Desain & Tema (Selesai)
-#### [BARU] [app_theme.dart](file:///c:/Users/User/Desktop/yayasan/lib/core/app_theme.dart)
+#### [BARU] [app_theme.dart](file:///d:/yayasan/lib/core/app_theme.dart)
 - Mendefinisikan `ThemeData` kustom dengan palet warna modern dan tipografi bersih.
 
 ### Fase 3: Pengembangan Fitur Utama
-#### [MODIFIKASI] [home_screen.dart](file:///c:/Users/User/Desktop/yayasan/lib/screens/home/home_screen.dart)
+#### [MODIFIKASI] [home_screen.dart](file:///d:/yayasan/lib/screens/home/home_screen.dart)
 - Slider program unggulan.
 - Kartu berita terbaru.
 - Tombol aksi cepat (Donasi, Daftar Program, Tentang Kami).
 
-#### [BARU] [program_list_screen.dart](file:///c:/Users/User/Desktop/yayasan/lib/screens/programs/program_list_screen.dart)
+#### [BARU] [program_list_screen.dart](file:///d:/yayasan/lib/screens/programs/program_list_screen.dart)
 - Daftar program aktif berdasarkan kategori.
 
-#### [BARU] [news_detail_screen.dart](file:///c:/Users/User/Desktop/yayasan/lib/screens/news/news_detail_screen.dart)
+#### [BARU] [news_detail_screen.dart](file:///d:/yayasan/lib/screens/news/news_detail_screen.dart)
 - Tampilan detail untuk artikel/berita yayasan.
 
-#### [BARU] [donation_screen.dart](file:///c:/Users/User/Desktop/yayasan/lib/screens/donation/donation_screen.dart)
+#### [BARU] [donation_screen.dart](file:///d:/yayasan/lib/screens/donation/donation_screen.dart)
 - Pilihan program donasi.
 - Instruksi pembayaran/transfer.
 
 ### Fase 4: Dokumentasi & Pemolesan Akhir
-#### [BARU] [README.md](file:///c:/Users/User/Desktop/yayasan/README.md)
+#### [BARU] [README.md](file:///d:/yayasan/README.md)
 - Dokumentasi lengkap sesuai persyaratan tugas.
 
 ## Rencana Verifikasi

@@ -1,7 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../services/academic_service.dart';
 
-class StudentGradesScreen extends StatelessWidget {
+class StudentGradesScreen extends StatefulWidget {
   const StudentGradesScreen({super.key});
+
+  @override
+  State<StudentGradesScreen> createState() => _StudentGradesScreenState();
+}
+
+class _StudentGradesScreenState extends State<StudentGradesScreen> {
+  Future<List<dynamic>>? _futureRapor;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGrades();
+  }
+
+  Future<void> _loadGrades() async {
+    final prefs = await SharedPreferences.getInstance();
+    final nis = prefs.getString('nis') ?? '20241220068';
+    setState(() {
+      _futureRapor = AcademicService().ambilDataRapor(nis);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -9,43 +32,58 @@ class StudentGradesScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Rapor Digital'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStudentSummary(),
+      body: _futureRapor == null 
+          ? const Center(child: CircularProgressIndicator()) 
+          : FutureBuilder<List<dynamic>>(
+        future: _futureRapor,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return const Center(child: Text('Gagal memuat data rapor.'));
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text('Data rapor tidak ditemukan.'));
+          }
+
+          final listNilai = snapshot.data!;
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+            _buildStudentSummary(listNilai.first['semester']),
             const SizedBox(height: 24),
             const Text(
               'Nilai Pengetahuan & Keterampilan',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            _buildGradesTable(),
+            _buildGradesTable(listNilai),
             const SizedBox(height: 32),
             _buildTeacherNotes(),
           ],
         ),
-      ),
-    );
+      );
+      },
+    ));
   }
 
-  Widget _buildStudentSummary() {
+  Widget _buildStudentSummary(String semester) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.blue[50],
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.assignment_ind, color: Colors.blue, size: 32),
-          SizedBox(width: 16),
+          const Icon(Icons.assignment_ind, color: Colors.blue, size: 32),
+          const SizedBox(width: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tahun Ajaran: 2023/2024', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text('Semester: Ganjil', style: TextStyle(color: Colors.blueGrey)),
+              const Text('Tahun Ajaran: 2023/2024', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text('Semester: $semester', style: const TextStyle(color: Colors.blueGrey)),
             ],
           ),
         ],
@@ -53,7 +91,7 @@ class StudentGradesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildGradesTable() {
+  Widget _buildGradesTable(List<dynamic> listNilai) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Table(
@@ -65,12 +103,13 @@ class StudentGradesScreen extends StatelessWidget {
         },
         children: [
           _tableHeader(),
-          _gradeRow('Al-Qur\'an Hadits', '85', 'A'),
-          _gradeRow('Akidah Akhlak', '90', 'A'),
-          _gradeRow('Fikih', '88', 'A'),
-          _gradeRow('B. Arab', '82', 'B'),
-          _gradeRow('Matematika', '78', 'B'),
-          _gradeRow('IPA', '85', 'A'),
+          ...listNilai.map((item) {
+            // Hitung rata-rata
+            double avg = (item['nilai_tugas'] + item['nilai_uts'] + item['nilai_uas']) / 3;
+            String score = avg.toStringAsFixed(1);
+            String grade = avg >= 90 ? 'A' : (avg >= 80 ? 'B' : 'C');
+            return _gradeRow(item['mata_pelajaran'], score, grade);
+          }),
         ],
       ),
     );

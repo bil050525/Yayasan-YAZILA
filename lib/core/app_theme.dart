@@ -95,13 +95,14 @@ class AppTheme {
     );
   }
 
-  static BoxDecoration premiumShadowDecoration({bool isDark = false}) {
+  static BoxDecoration premiumShadowDecoration(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return BoxDecoration(
       color: isDark ? const Color(0xFF1F1F1F) : Colors.white,
       borderRadius: BorderRadius.circular(20),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.06),
+          color: isDark ? Colors.black.withOpacity(0.2) : Colors.black.withOpacity(0.06),
           blurRadius: 20,
           offset: const Offset(0, 10),
         ),

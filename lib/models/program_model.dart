@@ -21,38 +21,31 @@ class ProgramModel {
     required this.icon,
   });
 
-  double get progress => collectedAmount / targetAmount;
-}
+  double get progress => (collectedAmount / targetAmount).clamp(0.0, 1.0);
 
-final List<ProgramModel> dummyPrograms = [
-  ProgramModel(
-    id: '1',
-    title: 'Beasiswa Santri Yatim',
-    description: 'Bantuan biaya pendidikan untuk santri yatim dan dhuafa di pesantren.',
-    category: 'Pendidikan',
-    imageUrl: 'https://picsum.photos/seed/program1/600/400',
-    targetAmount: 50000000,
-    collectedAmount: 35000000,
-    icon: Icons.school,
-  ),
-  ProgramModel(
-    id: '2',
-    title: 'Sembako untuk Lansia',
-    description: 'Penyaluran paket sembako rutin untuk lansia prasejahtera.',
-    category: 'Sosial',
-    imageUrl: 'https://picsum.photos/seed/program2/600/400',
-    targetAmount: 20000000,
-    collectedAmount: 12500000,
-    icon: Icons.favorite,
-  ),
-  ProgramModel(
-    id: '3',
-    title: 'Pembangunan Masjid Al-Hidayah',
-    description: 'Renovasi dan pembangunan fasilitas masjid di daerah terpencil.',
-    category: 'Dakwah',
-    imageUrl: 'https://picsum.photos/seed/program3/600/400',
-    targetAmount: 150000000,
-    collectedAmount: 85000000,
-    icon: Icons.mosque,
-  ),
-];
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'category': category,
+      'imageUrl': imageUrl,
+      'targetAmount': targetAmount,
+      'collectedAmount': collectedAmount,
+      'iconCode': icon.codePoint,
+    };
+  }
+
+  factory ProgramModel.fromJson(Map<String, dynamic> json) {
+    return ProgramModel(
+      id: json['id'] ?? '',
+      title: json['title'] ?? '',
+      description: json['description'] ?? '',
+      category: json['category'] ?? '',
+      imageUrl: json['imageUrl'] ?? '',
+      targetAmount: (json['targetAmount'] ?? 0).toDouble(),
+      collectedAmount: (json['collectedAmount'] ?? 0).toDouble(),
+      icon: IconData(json['iconCode'] ?? Icons.volunteer_activism.codePoint, fontFamily: 'MaterialIcons'),
+    );
+  }
+}

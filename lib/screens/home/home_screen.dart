@@ -1,14 +1,17 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../programs/program_list_screen.dart';
+import '../donation/donasi_screen.dart';
 import '../news/news_detail_screen.dart';
 import '../donation/donation_screen.dart';
-import '../auth/login_screen.dart';
 import '../profile/profile_screen.dart';
 import '../dashboard/transparency_dashboard.dart';
 import '../islamic/prayer_times_screen.dart';
 import '../islamic/islamic_content_screen.dart';
+import '../education/education_screen.dart';
 import 'ppdb_form_screen.dart';
+import '../dakwah_screen.dart';
 import '../../models/news_model.dart';
 import '../../providers/data_provider.dart';
 import '../../core/app_theme.dart';
@@ -35,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _currentIndex = index;
         });
       }),
-      const ProgramListScreen(),
+      const DonasiScreen(),
       const ProfileScreen(),
     ];
   }
@@ -57,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Beranda'),
           BottomNavigationBarItem(icon: Icon(Icons.volunteer_activism), label: 'Donasi'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
+          BottomNavigationBarItem(icon: Icon(Icons.info_outline), label: 'Tentang Kami'),
         ],
       ),
     );
@@ -168,7 +171,7 @@ class _HomeContent extends StatelessWidget {
               final news = newsList[index];
               return Container(
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: AppTheme.premiumShadowDecoration(),
+                decoration: AppTheme.premiumShadowDecoration(context),
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(8),
                   onTap: () {
@@ -184,14 +187,23 @@ class _HomeContent extends StatelessWidget {
                     height: 60,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        news.imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: Colors.grey[200],
-                          child: const Icon(Icons.broken_image, size: 20),
-                        ),
-                      ),
+                      child: news.imageUrl.startsWith('http')
+                          ? Image.network(
+                              news.imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => _errorIcon(),
+                            )
+                          : kIsWeb
+                              ? Image.network(
+                                  news.imageUrl,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => _errorIcon(),
+                                )
+                              : Image.file(
+                                  File(news.imageUrl),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => _errorIcon(),
+                                ),
                     ),
                   ),
                   title: Text(
@@ -219,7 +231,7 @@ class _HomeContent extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       padding: const EdgeInsets.all(20),
-      decoration: AppTheme.premiumShadowDecoration().copyWith(
+      decoration: AppTheme.premiumShadowDecoration(context).copyWith(
         color: Colors.green[50], // Memberikan warna mint muda khusus kotak ini
       ),
       child: Column(
@@ -237,14 +249,22 @@ class _HomeContent extends StatelessWidget {
             crossAxisCount: 3,
             mainAxisSpacing: 16,
             crossAxisSpacing: 8,
-            childAspectRatio: 0.9,
+            childAspectRatio: 0.75,
             children: [
               _islamicItem(context, Icons.mosque, 'Jadwal Sholat', const PrayerTimesScreen()),
-              _islamicItem(context, Icons.menu_book, 'Kumpulan Doa', const IslamicContentScreen()),
-              _islamicItem(context, Icons.video_library, 'Kajian Video', const IslamicContentScreen()),
-              _islamicItem(context, Icons.school, 'Pendidikan', const ProgramListScreen()),
-              _islamicItem(context, Icons.favorite, 'Sosial', const ProgramListScreen()),
-              _islamicItem(context, Icons.record_voice_over, 'Dakwah', const ProgramListScreen()),
+              _islamicItem(context, Icons.menu_book, 'Kumpulan Doa', const IslamicContentScreen(initialTabIndex: 0)),
+              _islamicItem(context, Icons.video_library, 'Kajian Video', const IslamicContentScreen(initialTabIndex: 1)),
+              _islamicItem(context, Icons.school, 'Pendidikan', const EducationScreen(), customOnTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const EducationScreen()));
+              }),
+              _islamicItem(context, Icons.favorite, 'Sosial', const DonasiScreen(), customOnTap: () {
+                print("==================================================");
+                print("[NAVIGASI] Jalan pintas 'Sosial' ditekan pengguna.");
+                print("Tindakan   : Mengalihkan langsung ke Halaman Pusat Sosial & Donasi.");
+                print("==================================================");
+                Navigator.push(context, MaterialPageRoute(builder: (context) => const DonasiScreen()));
+              }),
+              _islamicItem(context, Icons.record_voice_over, 'Dakwah', const DakwahScreen()),
             ],
           ),
           const SizedBox(height: 24),
@@ -274,9 +294,9 @@ class _HomeContent extends StatelessWidget {
     );
   }
 
-  Widget _islamicItem(BuildContext context, IconData icon, String label, Widget screen) {
+  Widget _islamicItem(BuildContext context, IconData icon, String label, Widget screen, {VoidCallback? customOnTap}) {
     return InkWell(
-      onTap: () {
+      onTap: customOnTap ?? () {
         Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
       },
       child: Column(
@@ -313,4 +333,6 @@ class _HomeContent extends StatelessWidget {
       ),
     );
   }
+
+  Widget _errorIcon() => Container(color: Colors.grey[200], child: const Icon(Icons.broken_image, size: 20));
 }

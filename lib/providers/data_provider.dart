@@ -1,30 +1,41 @@
 import 'package:flutter/material.dart';
 import '../models/news_model.dart';
 import '../models/program_model.dart';
+import '../services/news_service.dart';
 
 class DataProvider with ChangeNotifier {
-  List<NewsModel> _newsList = [...dummyNews];
-  List<ProgramModel> _programsList = [...dummyPrograms];
+  final NewsService _newsService = NewsService();
+  List<NewsModel> _newsList = [];
+  List<ProgramModel> _programsList = [];
+
+  DataProvider() {
+    loadNews();
+  }
 
   List<NewsModel> get newsList => _newsList;
   List<ProgramModel> get programsList => _programsList;
 
-  // Manajemen Berita
-  void addNews(NewsModel news) {
-    _newsList.insert(0, news);
+  Future<void> loadNews() async {
+    _newsList = await _newsService.getNews();
     notifyListeners();
   }
 
-  void updateNews(String id, NewsModel updatedNews) {
-    int index = _newsList.indexWhere((n) => n.id == id);
-    if (index != -1) {
-      _newsList[index] = updatedNews;
-      notifyListeners();
-    }
+  // Manajemen Berita
+  Future<void> addNews(NewsModel news) async {
+    await _newsService.addNews(news);
+    _newsList = await _newsService.getNews();
+    notifyListeners();
   }
 
-  void deleteNews(String id) {
-    _newsList.removeWhere((n) => n.id == id);
+  Future<void> updateNews(String id, NewsModel updatedNews) async {
+    await _newsService.updateNews(updatedNews);
+    _newsList = await _newsService.getNews();
+    notifyListeners();
+  }
+
+  Future<void> deleteNews(String id) async {
+    await _newsService.deleteNews(id);
+    _newsList = await _newsService.getNews();
     notifyListeners();
   }
 

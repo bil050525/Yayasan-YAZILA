@@ -79,7 +79,7 @@ class ProgramListScreen extends StatelessWidget {
     final currencyFormatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
     return Container(
-      decoration: AppTheme.premiumShadowDecoration(),
+      decoration: AppTheme.premiumShadowDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -126,35 +126,42 @@ class ProgramListScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Positioned(
-                top: 16,
-                right: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'Lahan Seluas: 500 m²',
-                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+              if (program.title.contains('Pembangunan'))
+                Positioned(
+                  top: 16,
+                  right: 16,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Lahan Seluas: 500 m²',
+                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
-          // Info Chips
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _infoChip(Icons.location_on, 'Lokasi', 'Strategis'),
-                _infoChip(Icons.people, 'Kapasitas', '1000 Jemaah'),
-                _infoChip(Icons.trending_up, 'Pusat', 'Terintegrasi'),
-              ],
+          // Info Chips (Hanya muncul jika kategori Dakwah/Pembangunan)
+          if (program.category == 'Dakwah')
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    _infoChip(Icons.location_on, 'Lokasi', 'Strategis'),
+                    const SizedBox(width: 8),
+                    _infoChip(Icons.people, 'Kapasitas', '1000 Jemaah'),
+                    const SizedBox(width: 8),
+                    _infoChip(Icons.trending_up, 'Pusat', 'Terintegrasi'),
+                  ],
+                ),
+              ),
             ),
-          ),
           // Progress Section
           Padding(
             padding: const EdgeInsets.all(16),
@@ -200,12 +207,22 @@ class ProgramListScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                const Text('Jumlah Donasi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                const Spacer(),
-                _nominalChip('50rb'),
-                _nominalChip('100rb'),
-                _nominalChip('250rb'),
-                _nominalChip('Lainnya'),
+                const Text('Donasi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        _nominalChip('50rb'),
+                        _nominalChip('100rb'),
+                        _nominalChip('250rb'),
+                        _nominalChip('Lainnya'),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -300,14 +317,14 @@ class ProgramListScreen extends StatelessWidget {
       itemCount: programs.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 0.72,
+        childAspectRatio: 0.68, // Menambah sedikit tinggi kartu agar tombol tidak overflow
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
       itemBuilder: (context, index) {
         final program = programs[index];
         return Container(
-          decoration: AppTheme.premiumShadowDecoration(),
+          decoration: AppTheme.premiumShadowDecoration(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

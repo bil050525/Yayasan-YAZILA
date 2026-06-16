@@ -1,45 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/theme_provider.dart';
-import '../auth/login_screen.dart';
-import '../attendance/attendance_screen.dart';
 import '../admin/admin_dashboard.dart';
+import '../admin/pin_auth_screen.dart';
+import 'info_detail_screen.dart';
+import 'notification_settings_screen.dart';
+import '../../core/app_theme.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  bool _isLoggedIn = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _checkLoginStatus();
-  }
-
-  Future<void> _checkLoginStatus() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profil Pengguna'),
-        actions: _isLoggedIn ? [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            onPressed: () {},
-          ),
-        ] : null,
+        title: const Text('Tentang Kami'),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -47,8 +22,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildHeader(context),
             const SizedBox(height: 24),
             _buildMenuSection(context),
-            const SizedBox(height: 24),
-            _isLoggedIn ? _buildLogoutButton(context) : _buildLoginButton(context),
+            const SizedBox(height: 32),
+            _buildContactSection(context),
             const SizedBox(height: 32),
           ],
         ),
@@ -67,29 +42,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
           bottomRight: Radius.circular(32),
         ),
       ),
-      child: Column(
+      child: const Column(
         children: [
           CircleAvatar(
             radius: 50,
             backgroundColor: Colors.white,
             child: Icon(
-              _isLoggedIn ? Icons.person : Icons.person_outline, 
+              Icons.mosque_outlined, 
               size: 60, 
-              color: const Color(0xFF1B5E20)
+              color: Color(0xFF1B5E20)
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Text(
-            _isLoggedIn ? 'Pengurus Yayasan' : 'Tamu Yayasan',
-            style: const TextStyle(
+            'Yayasan Zainul Ilah',
+            style: TextStyle(
               color: Colors.white,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
-            _isLoggedIn ? 'pengurus@email.com' : 'Selamat datang, silakan masuk',
-            style: const TextStyle(color: Colors.white70),
+            'Membangun Umat Melalui Pendidikan & Sosial',
+            style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
         ],
       ),
@@ -102,7 +77,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text('PENGATURAN APLIKASI', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          const SizedBox(height: 8),
           _buildMenuItem(
             Icons.dark_mode_outlined, 
             'Mode Gelap', 
@@ -112,78 +90,136 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChanged: (value) => themeProvider.toggleTheme(),
             ),
           ),
-          if (_isLoggedIn) // Hanya muncul jika sudah login
-            _buildMenuItem(Icons.dashboard_customize, 'Dashboard Admin', () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const AdminDashboard()),
-              );
-            }),
-          if (_isLoggedIn) // Hanya muncul jika sudah login
-            _buildMenuItem(Icons.calendar_today, 'Absensi Pengurus', () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const AttendanceScreen()),
-              );
-            }),
-          _buildMenuItem(Icons.notifications_outlined, 'Notifikasi', () {}),
-          _buildMenuItem(Icons.help_outline, 'Pusat Bantuan', () {}),
-          _buildMenuItem(Icons.info_outline, 'Tentang Aplikasi', () {}),
+          const SizedBox(height: 16),
+          const Text('TENTANG LEMBAGA', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          const SizedBox(height: 8),
+          _buildMenuItem(Icons.history, 'Sejarah Yayasan', () {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const InfoDetailScreen(
+              title: 'Sejarah Yayasan',
+              sections: [
+                {
+                  'heading': 'Awal Mula',
+                  'content': 'Yayasan Zainul Ilah didirikan pada tahun 2010 oleh para tokoh agama di Pamekasan dengan visi untuk memajukan pendidikan Islam dan kesejahteraan sosial umat di Madura.'
+                },
+                {
+                  'heading': 'Perkembangan',
+                  'content': 'Dimulai dari sebuah musholla kecil, kini Yayasan Zainul Ilah telah mengelola berbagai lembaga pendidikan formal mulai dari TK hingga SMK, serta berbagai program pemberdayaan ekonomi umat.'
+                }
+              ],
+            )));
+          }),
+          _buildMenuItem(Icons.verified_user_outlined, 'Visi & Misi', () {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const InfoDetailScreen(
+              title: 'Visi & Misi',
+              sections: [
+                {
+                  'heading': 'Visi Kami',
+                  'content': 'Menjadi lembaga pendidikan dan sosial Islam terkemuka yang melahirkan generasi berakhlakul karimah, cerdas, dan mandiri.'
+                },
+                {
+                  'heading': 'Misi Kami',
+                  'content': '1. Menyelenggarakan pendidikan berkualitas berbasis nilai-nilai Islam.\n2. Memberdayakan ekonomi masyarakat melalui program sosial berkelanjutan.\n3. Mewujudkan tata kelola yayasan yang transparan dan akuntabel.'
+                }
+              ],
+            )));
+          }),
+          _buildMenuItem(Icons.notifications_outlined, 'Notifikasi', () {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()));
+          }),
+          _buildMenuItem(Icons.help_outline, 'Pusat Bantuan', () {
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const InfoDetailScreen(
+              title: 'Pusat Bantuan',
+              sections: [
+                {
+                  'heading': 'Hubungi Kami',
+                  'content': 'Jika Anda memiliki pertanyaan mengenai program yayasan, silakan hubungi tim kami melalui WhatsApp di +62 877-4767-9594 atau kunjungi kantor kami.'
+                },
+                {
+                  'heading': 'Waktu Operasional',
+                  'content': 'Senin - Sabtu: 08:00 - 16:00 WIB\nMinggu: Tutup'
+                }
+              ],
+            )));
+          }),
+          _buildMenuItem(Icons.info_outline, 'Versi Aplikasi (v1.0.0)', () {
+            showAboutDialog(
+              context: context,
+              applicationName: 'Yayasan Zainul Ilah',
+              applicationVersion: '1.0.0',
+              applicationIcon: const Icon(Icons.mosque, size: 40, color: Color(0xFF1B5E20)),
+              children: const [
+                Text('Aplikasi resmi Yayasan Zainul Ilah untuk mempermudah akses pendidikan dan donasi.'),
+              ],
+            );
+          }),
+          const SizedBox(height: 24),
+          const Text('MENU PENGURUS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          const SizedBox(height: 8),
+          _buildMenuItem(
+            Icons.admin_panel_settings_outlined, 
+            'Dashboard Pengurus', 
+            () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PinAuthScreen())),
+            color: Colors.blue[800],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildMenuItem(IconData icon, String title, VoidCallback onTap, {Widget? trailing}) {
+  Widget _buildContactSection(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('HUBUNGI KAMI', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey)),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: AppTheme.premiumShadowDecoration(context),
+            child: const Column(
+              children: [
+                _ContactItem(Icons.location_on_outlined, 'Jl. Haji Zainul No. 12, Jawa Timur'),
+                Divider(height: 24),
+                _ContactItem(Icons.phone_outlined, '+62 877-4767-9594'),
+                Divider(height: 24),
+                _ContactItem(Icons.email_outlined, 'info@zainulilah.or.id'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuItem(IconData icon, String title, VoidCallback onTap, {Widget? trailing, Color? color}) {
     return Card(
-      margin: const EdgeInsets.all(4),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Colors.grey.withOpacity(0.1))),
       child: ListTile(
-        leading: Icon(icon, color: const Color(0xFF1B5E20)),
+        leading: Icon(icon, color: color ?? const Color(0xFF1B5E20)),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-        trailing: trailing ?? const Icon(Icons.chevron_right),
+        trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
         onTap: onTap,
       ),
     );
   }
+}
 
-  Widget _buildLoginButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const LoginScreen()),
-            ).then((_) => _checkLoginStatus());
-          },
-          icon: const Icon(Icons.login),
-          label: const Text('MASUK SEKARANG'),
-        ),
-      ),
-    );
-  }
+class _ContactItem extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  const _ContactItem(this.icon, this.text);
 
-  Widget _buildLogoutButton(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          onPressed: () async {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.remove('isLoggedIn');
-            _checkLoginStatus();
-          },
-          icon: const Icon(Icons.logout, color: Colors.red),
-          label: const Text('Keluar Akun', style: TextStyle(color: Colors.red)),
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: Colors.red),
-            padding: const EdgeInsets.symmetric(vertical: 12),
-          ),
-        ),
-      ),
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: Colors.green[700]),
+        const SizedBox(width: 16),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
+      ],
     );
   }
 }

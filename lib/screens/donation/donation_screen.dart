@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:async';
 import '../../models/program_model.dart';
 import '../../core/app_theme.dart';
 import 'package:intl/intl.dart';
@@ -21,6 +22,47 @@ class _DonationScreenState extends State<DonationScreen> {
   final _nameController = TextEditingController();
   final _whatsappController = TextEditingController();
   final _messageController = TextEditingController();
+  final _nominalController = TextEditingController();
+  
+  Timer? _timer;
+  int _secondsRemaining = 24 * 3600; // 24 jam
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialAmount != null && widget.initialAmount! > 0) {
+      _nominalController.text = widget.initialAmount!.toInt().toString();
+    }
+  }
+
+  int _getDonationAmount() {
+    String cleanText = _nominalController.text.replaceAll(RegExp(r'[^0-9]'), '');
+    return int.tryParse(cleanText) ?? 0;
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_secondsRemaining > 0) {
+        setState(() => _secondsRemaining--);
+      } else {
+        _timer?.cancel();
+      }
+    });
+  }
+
+  String _formatDuration(int seconds) {
+    int hours = seconds ~/ 3600;
+    int minutes = (seconds % 3600) ~/ 60;
+    int secs = seconds % 60;
+    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,30 +145,87 @@ class _DonationScreenState extends State<DonationScreen> {
 
   Widget _buildProgramSummary() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppTheme.premiumShadowDecoration(),
+      decoration: AppTheme.premiumShadowDecoration(context),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(widget.program?.imageUrl ?? '', width: 80, height: 80, fit: BoxFit.cover),
+          // Batasan ukuran Gambar agar tidak Overflow
+          SizedBox(
+            width: 80,
+            height: 80,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: widget.program?.imageUrl != null && widget.program!.imageUrl.isNotEmpty
+                  ? Image.network(
+                      widget.program!.imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Pencegah ImageCodecException
+                        return _buildPlaceholderIcon();
+                      },
+                    )
+                  : _buildPlaceholderIcon(),
+            ),
           ),
           const SizedBox(width: 16),
+          // Menggunakan Expanded agar kolom teks tidak menabrak batas layar
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(widget.program?.title ?? 'Program Kebaikan', style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
                 Text(
-                  'Nominal: Rp ${widget.initialAmount?.toInt() ?? 0}',
-                  style: TextStyle(color: Theme.of(context).primaryColor, fontWeight: FontWeight.bold),
+                  widget.program?.title ?? 'Donasi Umum Sosial',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                const SizedBox(height: 6),
+                if (widget.initialAmount != null && widget.initialAmount! > 0)
+                  Text(
+                    'Nominal: Rp ${widget.initialAmount?.toInt() ?? 0}',
+                    style: TextStyle(
+                      color: Theme.of(context).primaryColor, 
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 36,
+                    child: TextField(
+                      controller: _nominalController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        hintText: 'Nominal donasi...',
+                        prefixText: 'Rp ',
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                      ),
+                      style: TextStyle(
+                        color: Theme.of(context).primaryColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                      onChanged: (val) => setState(() {}),
+                    ),
+                  ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPlaceholderIcon() {
+    return Container(
+      width: 70,
+      height: 70,
+      color: Colors.green[50],
+      child: Icon(Icons.volunteer_activism, color: Theme.of(context).primaryColor, size: 30),
     );
   }
 
@@ -210,11 +309,11 @@ class _DonationScreenState extends State<DonationScreen> {
       decoration: BoxDecoration(color: Colors.blueGrey[50], borderRadius: BorderRadius.circular(16)),
       child: Column(
         children: [
-          _summaryRow('Donasi', 'Rp ${widget.initialAmount?.toInt() ?? 0}'),
+          _summaryRow('Donasi', 'Rp ${_getDonationAmount()}'),
           const SizedBox(height: 8),
           _summaryRow('Biaya Admin', 'Gratis', isGreen: true),
           const Divider(height: 24),
-          _summaryRow('Total Pembayaran', 'Rp ${widget.initialAmount?.toInt() ?? 0}', isBold: true),
+          _summaryRow('Total Pembayaran', 'Rp ${_getDonationAmount()}', isBold: true),
         ],
       ),
     );
@@ -243,12 +342,12 @@ class _DonationScreenState extends State<DonationScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: AppTheme.premiumShadowDecoration(),
+            decoration: AppTheme.premiumShadowDecoration(context),
             child: Column(
               children: [
                 const Text('Batas Waktu Pembayaran', style: TextStyle(color: Colors.grey, fontSize: 13)),
                 const SizedBox(height: 8),
-                const Text('23:59:59', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.redAccent)),
+                Text(_formatDuration(_secondsRemaining), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.redAccent)),
                 const Divider(height: 40),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -264,9 +363,19 @@ class _DonationScreenState extends State<DonationScreen> {
                 ),
                 const SizedBox(height: 8),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('8800112233445566', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                    const Expanded(
+                      child: Text(
+                        '8800112233445566', 
+                        style: TextStyle(
+                          fontSize: 18, 
+                          fontWeight: FontWeight.bold, 
+                          letterSpacing: 1.0
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     TextButton(
                       onPressed: () {
                         Clipboard.setData(const ClipboardData(text: '8800112233445566'));
@@ -277,7 +386,7 @@ class _DonationScreenState extends State<DonationScreen> {
                   ],
                 ),
                 const Divider(height: 32),
-                _summaryRow('Total Tagihan', 'Rp ${widget.initialAmount?.toInt() ?? 0}', isBold: true),
+                _summaryRow('Total Tagihan', 'Rp ${_getDonationAmount()}', isBold: true),
               ],
             ),
           ),
@@ -316,12 +425,12 @@ class _DonationScreenState extends State<DonationScreen> {
 
   // --- STEP 4: FINAL STATUS ---
   Widget _buildFinalStatus() {
-    return Center(
+    return SingleChildScrollView(
       key: const ValueKey(4),
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.check_circle, color: Colors.green, size: 100),
             const SizedBox(height: 24),
@@ -346,7 +455,7 @@ class _DonationScreenState extends State<DonationScreen> {
   Widget _buildReceiptCard() {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: AppTheme.premiumShadowDecoration(),
+      decoration: AppTheme.premiumShadowDecoration(context),
       child: Column(
         children: [
           _receiptRow('ID Transaksi', 'ZIL-99228811'),
@@ -354,7 +463,7 @@ class _DonationScreenState extends State<DonationScreen> {
           _receiptRow('Program', widget.program?.title ?? ''),
           _receiptRow('Donatur', _isAnonymous ? 'Hamba Allah' : _nameController.text),
           const Divider(height: 32),
-          _receiptRow('Total', 'Rp ${widget.initialAmount?.toInt() ?? 0}', isBold: true),
+          _receiptRow('Total', 'Rp ${_getDonationAmount()}', isBold: true),
         ],
       ),
     );
@@ -401,6 +510,7 @@ class _DonationScreenState extends State<DonationScreen> {
             }
           } else if (_currentStep == 2) {
             if (_selectedPaymentMethod.isNotEmpty) {
+              _startTimer();
               setState(() => _currentStep = 3);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Silakan pilih metode pembayaran')));
