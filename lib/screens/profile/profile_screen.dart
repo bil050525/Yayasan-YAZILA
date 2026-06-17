@@ -32,39 +32,42 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       padding: const EdgeInsets.symmetric(vertical: 32),
       decoration: BoxDecoration(
-        color: Theme.of(context).primaryColor,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
-        ),
-      ),
-      child: const Column(
-        children: [
-          CircleAvatar(
-            radius: 50,
-            backgroundColor: Colors.white,
-            child: Icon(
-              Icons.mosque_outlined, 
-              size: 60, 
-              color: Color(0xFF1B5E20)
-            ),
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.4 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
-          SizedBox(height: 16),
+        ],
+      ),
+      child: Column(
+        children: [
+          Image.asset(
+            'assets/images/logo.png',
+            height: 120,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 16),
           Text(
             'Yayasan Zainul Ilah',
             style: TextStyle(
-              color: Colors.white,
+              color: isDark ? Colors.white : const Color(0xFF1B5E20),
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text(
+          const Text(
             'Membangun Umat Melalui Pendidikan & Sosial',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+            style: TextStyle(color: Colors.grey, fontSize: 13),
           ),
         ],
       ),

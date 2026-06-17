@@ -89,15 +89,18 @@ class _PpdbFormScreenState extends State<PpdbFormScreen> {
   }
 
   Widget _buildTextField(String label, TextEditingController controller, IconData icon, {TextInputType keyboardType = TextInputType.text}) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      style: TextStyle(color: isDark ? Colors.white : Colors.black),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon),
+        labelStyle: TextStyle(color: isDark ? Colors.white70 : Colors.black87),
+        prefixIcon: Icon(icon, color: isDark ? Colors.white70 : Colors.green[700]),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
-        fillColor: Colors.grey[50],
+        fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.grey[50],
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {
@@ -109,17 +112,25 @@ class _PpdbFormScreenState extends State<PpdbFormScreen> {
   }
 
   Widget _buildDropdownField() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return DropdownButtonFormField<String>(
       value: _selectedLevel,
+      isExpanded: true,
+      dropdownColor: isDark ? const Color(0xFF2C2C2C) : Colors.white,
+      style: TextStyle(color: isDark ? Colors.white : Colors.black),
       decoration: InputDecoration(
         labelText: 'Jenjang Pendidikan',
-        prefixIcon: const Icon(Icons.school),
+        labelStyle: TextStyle(color: isDark ? Colors.white70 : Colors.black87),
+        prefixIcon: Icon(Icons.school, color: isDark ? Colors.white70 : Colors.green[700]),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
-        fillColor: Colors.grey[50],
+        fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.grey[50],
       ),
       items: ['RA (Raudhatul Athfal)', 'MI (Madrasah Ibtidaiyah)', 'MTs (Madrasah Tsanawiyah)']
-          .map((level) => DropdownMenuItem(value: level, child: Text(level)))
+          .map((level) => DropdownMenuItem(
+                value: level,
+                child: Text(level),
+              ))
           .toList(),
       onChanged: (value) {
         setState(() {

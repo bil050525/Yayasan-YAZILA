@@ -16,7 +16,7 @@ void main() async {
   
   runApp(
     DevicePreview(
-      enabled: !kReleaseMode,
+      enabled: kIsWeb, // Otomatis Aktif HANYA di Chrome/Web
       builder: (context) => MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => ThemeProvider()),

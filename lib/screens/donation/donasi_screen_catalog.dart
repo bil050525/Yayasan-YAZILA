@@ -1,16 +1,18 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../models/program_model.dart';
 import '../../services/program_service.dart';
+import '../../core/app_theme.dart';
 import 'donation_screen.dart';
 
-class DonasiScreen extends StatefulWidget {
-  const DonasiScreen({super.key});
+class DonasiScreenCatalog extends StatefulWidget {
+  const DonasiScreenCatalog({super.key});
 
   @override
-  _DonasiScreenState createState() => _DonasiScreenState();
+  _DonasiScreenCatalogState createState() => _DonasiScreenCatalogState();
 }
 
-class _DonasiScreenState extends State<DonasiScreen> {
+class _DonasiScreenCatalogState extends State<DonasiScreenCatalog> {
   final ProgramService _programService = ProgramService();
   List<ProgramModel> _programs = [];
   bool _isLoading = true;
@@ -32,11 +34,13 @@ class _DonasiScreenState extends State<DonasiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text("Pusat Sosial & Donasi", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF1B5E20),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
       ),
       body: _isLoading
@@ -45,20 +49,24 @@ class _DonasiScreenState extends State<DonasiScreen> {
               onRefresh: _loadPrograms,
               child: CustomScrollView(
                 slivers: [
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(24, 24, 24, 8),
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Katalog Program Sosial',
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                            'Katalog Program Yayasan',
+                            style: TextStyle(
+                              fontSize: 22, 
+                              fontWeight: FontWeight.bold,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            'Salurkan bantuan Anda untuk program-program pemberdayaan umat kami.',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
+                            'Salurkan bantuan dan dukungan Anda untuk program pemberdayaan umat kami.',
+                            style: TextStyle(color: isDark ? Colors.white70 : Colors.grey, fontSize: 13),
                           ),
                         ],
                       ),
@@ -81,8 +89,7 @@ class _DonasiScreenState extends State<DonasiScreen> {
                             ),
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {
-                                final program = _programs[index];
-                                return _buildProgramCard(program);
+                                return _buildProgramCard(_programs[index]);
                               },
                               childCount: _programs.length,
                             ),
@@ -97,14 +104,15 @@ class _DonasiScreenState extends State<DonasiScreen> {
 
   Widget _buildProgramCard(ProgramModel program) {
     double progress = (program.collectedAmount / program.targetAmount).clamp(0.0, 1.0);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -115,7 +123,7 @@ class _DonasiScreenState extends State<DonasiScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => DonationScreen(program: program, initialAmount: 50000),
+              builder: (context) => DonationScreen(program: program),
             ),
           );
         },
@@ -123,7 +131,6 @@ class _DonasiScreenState extends State<DonasiScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
               child: Image.network(
@@ -133,12 +140,11 @@ class _DonasiScreenState extends State<DonasiScreen> {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Container(
                   height: 100,
-                  color: Colors.green[50],
+                  color: isDark ? Colors.white10 : Colors.green[50],
                   child: Icon(program.icon, color: Colors.green, size: 40),
                 ),
               ),
             ),
-            // Content
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -148,12 +154,12 @@ class _DonasiScreenState extends State<DonasiScreen> {
                     program.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: isDark ? Colors.white : Colors.black),
                   ),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: Colors.grey[200],
+                    backgroundColor: isDark ? Colors.white10 : Colors.grey[200],
                     valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1B5E20)),
                     minHeight: 4,
                     borderRadius: BorderRadius.circular(10),
@@ -161,7 +167,7 @@ class _DonasiScreenState extends State<DonasiScreen> {
                   const SizedBox(height: 6),
                   Text(
                     '${(progress * 100).toInt()}% Terkumpul',
-                    style: TextStyle(fontSize: 10, color: Colors.grey[600], fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 10, color: isDark ? Colors.white60 : Colors.grey[600], fontWeight: FontWeight.w500),
                   ),
                 ],
               ),

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../donation/donasi_screen.dart';
+import '../donation/donasi_screen_catalog.dart';
 import '../news/news_detail_screen.dart';
 import '../donation/donation_screen.dart';
 import '../profile/profile_screen.dart';
@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _currentIndex = index;
         });
       }),
-      const DonasiScreen(),
+      const DonasiScreenCatalog(),
       const ProfileScreen(),
     ];
   }
@@ -92,11 +92,15 @@ class _HomeContent extends StatelessWidget {
   }
 
   Widget _buildHeroSection(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       padding: const EdgeInsets.fromLTRB(24, 40, 24, 40),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFF1B5E20),
+        gradient: isDark ? null : const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -104,15 +108,19 @@ class _HomeContent extends StatelessWidget {
             Color(0xFF2E7D32), // Light Emerald
           ],
         ),
-        image: DecorationImage(
+        image: const DecorationImage(
           image: NetworkImage('https://www.transparenttextures.com/patterns/arabesque.png'),
           repeat: ImageRepeat.repeat,
           opacity: 0.05,
         ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
-        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.4 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,7 +240,9 @@ class _HomeContent extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       padding: const EdgeInsets.all(20),
       decoration: AppTheme.premiumShadowDecoration(context).copyWith(
-        color: Colors.green[50], // Memberikan warna mint muda khusus kotak ini
+        color: Theme.of(context).brightness == Brightness.dark 
+            ? const Color(0xFF1F1F1F) 
+            : Colors.green[50],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,7 +267,7 @@ class _HomeContent extends StatelessWidget {
               _islamicItem(context, Icons.school, 'Pendidikan', const EducationScreen(), customOnTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => const EducationScreen()));
               }),
-              _islamicItem(context, Icons.favorite, 'Sosial', const DonasiScreen()),
+              _islamicItem(context, Icons.favorite, 'Sosial', const DonasiScreenCatalog()),
               _islamicItem(context, Icons.record_voice_over, 'Dakwah', const DakwahScreen()),
             ],
           ),
@@ -299,11 +309,11 @@ class _HomeContent extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
+                  color: Colors.black.withOpacity(Theme.of(context).brightness == Brightness.dark ? 0.2 : 0.04),
                   blurRadius: 15,
                   spreadRadius: 2,
                   offset: const Offset(0, 5),

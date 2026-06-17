@@ -4,6 +4,7 @@ import 'dart:async';
 import '../../models/program_model.dart';
 import '../../core/app_theme.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 class DonationScreen extends StatefulWidget {
   final ProgramModel? program;
@@ -30,9 +31,6 @@ class _DonationScreenState extends State<DonationScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialAmount != null && widget.initialAmount! > 0) {
-      _nominalController.text = widget.initialAmount!.toInt().toString();
-    }
   }
 
   int _getDonationAmount() {
@@ -125,6 +123,8 @@ class _DonationScreenState extends State<DonationScreen> {
           const SizedBox(height: 16),
           _buildTextField('Email / WhatsApp', _whatsappController, Icons.contact_mail_outlined),
           const SizedBox(height: 16),
+          _buildTextField('Nominal Donasi (Rp)', _nominalController, Icons.payments_outlined, isNumber: true),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -182,36 +182,6 @@ class _DonationScreenState extends State<DonationScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 6),
-                if (widget.initialAmount != null && widget.initialAmount! > 0)
-                  Text(
-                    'Nominal: Rp ${widget.initialAmount?.toInt() ?? 0}',
-                    style: TextStyle(
-                      color: Theme.of(context).primaryColor, 
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  )
-                else
-                  SizedBox(
-                    height: 36,
-                    child: TextField(
-                      controller: _nominalController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: 'Nominal donasi...',
-                        prefixText: 'Rp ',
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
-                      ),
-                      style: TextStyle(
-                        color: Theme.of(context).primaryColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                      onChanged: (val) => setState(() {}),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -229,10 +199,12 @@ class _DonationScreenState extends State<DonationScreen> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller, IconData icon, {int maxLines = 1}) {
+  Widget _buildTextField(String label, TextEditingController controller, IconData icon, {int maxLines = 1, bool isNumber = false}) {
     return TextField(
       controller: controller,
       maxLines: maxLines,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+      inputFormatters: isNumber ? [CurrencyInputFormatter()] : [],
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
@@ -252,17 +224,17 @@ class _DonationScreenState extends State<DonationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('E-Wallet'),
-          _paymentTile('GoPay', Icons.account_balance_wallet),
-          _paymentTile('OVO', Icons.account_balance_wallet),
-          _paymentTile('Dana', Icons.account_balance_wallet),
+          _paymentTile('GoPay', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gopay_logo.svg/512px-Gopay_logo.svg.png'),
+          _paymentTile('OVO', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Logo_ovo_purple.svg/512px-Logo_ovo_purple.svg.png'),
+          _paymentTile('Dana', 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Logo_dana_blue.svg/512px-Logo_dana_blue.svg.png'),
           const SizedBox(height: 24),
           _buildSectionTitle('Virtual Account Bank'),
-          _paymentTile('BSI Virtual Account', Icons.account_balance),
-          _paymentTile('BCA Virtual Account', Icons.account_balance),
-          _paymentTile('Mandiri Virtual Account', Icons.account_balance),
+          _paymentTile('BSI Virtual Account', 'https://upload.wikimedia.org/wikipedia/id/thumb/a/a0/Bank_Syariah_Indonesia_logo.svg/512px-Bank_Syariah_Indonesia_logo.svg.png'),
+          _paymentTile('BCA Virtual Account', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Bank_Central_Asia.svg/512px-Bank_Central_Asia.svg.png'),
+          _paymentTile('Mandiri Virtual Account', 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Bank_Mandiri_logo_2016.svg/512px-Bank_Mandiri_logo_2016.svg.png'),
           const SizedBox(height: 24),
           _buildSectionTitle('Lainnya'),
-          _paymentTile('QRIS (Modern & Cepat)', Icons.qr_code_scanner),
+          _paymentTile('QRIS (Modern & Cepat)', 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Logo_QRIS.svg/512px-Logo_QRIS.svg.png'),
           const SizedBox(height: 32),
           _buildCostSummary(),
         ],
@@ -277,7 +249,7 @@ class _DonationScreenState extends State<DonationScreen> {
     );
   }
 
-  Widget _paymentTile(String name, IconData icon) {
+  Widget _paymentTile(String name, String logoUrl) {
     bool isSelected = _selectedPaymentMethod == name;
     return GestureDetector(
       onTap: () => setState(() => _selectedPaymentMethod = name),
@@ -292,7 +264,15 @@ class _DonationScreenState extends State<DonationScreen> {
         ),
         child: Row(
           children: [
-            Icon(icon, color: isSelected ? Theme.of(context).primaryColor : Colors.grey),
+            SizedBox(
+              width: 40,
+              height: 24,
+              child: Image.network(
+                logoUrl,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => Icon(Icons.payment, color: Colors.grey),
+              ),
+            ),
             const SizedBox(width: 16),
             Text(name, style: TextStyle(fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
             const Spacer(),
@@ -441,7 +421,23 @@ class _DonationScreenState extends State<DonationScreen> {
             _buildReceiptCard(),
             const SizedBox(height: 40),
             OutlinedButton.icon(
-              onPressed: () {},
+              onPressed: () {
+                final String text = '''
+*BUKTI DONASI YAYASAN ZAINUL ILAH*
+
+Alhamdulillah, telah diterima donasi dengan rincian:
+🆔 ID: ZIL-99228811
+📅 Tanggal: ${DateFormat('dd MMM yyyy, HH:mm').format(DateTime.now())}
+🕌 Program: ${widget.program?.title ?? 'Donasi Umum'}
+👤 Donatur: ${_isAnonymous ? 'Hamba Allah' : _nameController.text}
+💰 Total: Rp ${NumberFormat.currency(locale: 'id', symbol: '', decimalDigits: 0).format(_getDonationAmount())}
+
+_"Semoga Allah memberikan pahala atas apa yang engkau berikan, dan menjadikannya pembersih bagimu, serta memberkahimu atas apa yang masih engkau sisakan."_
+
+Ayo bantu syiarkan kebaikan ini!
+''';
+                Share.share(text);
+              },
               icon: const Icon(Icons.share),
               label: const Text('BAGIKAN BUKTI KEBAIKAN'),
               style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
@@ -471,12 +467,25 @@ class _DonationScreenState extends State<DonationScreen> {
 
   Widget _receiptRow(String label, String value, {bool isBold = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          Text(value, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.w500, fontSize: 13)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+                fontSize: 13,
+                color: isBold ? Colors.black : Colors.black87,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );
@@ -523,5 +532,18 @@ class _DonationScreenState extends State<DonationScreen> {
         child: Text(_currentStep == 1 ? 'LANJUT KE PEMBAYARAN' : (_currentStep == 2 ? 'PROSES PEMBAYARAN' : 'SAYA SUDAH TRANSFER')),
       ),
     );
+  }
+}
+
+class CurrencyInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    if (newValue.selection.baseOffset == 0) return newValue;
+    String cleanText = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cleanText.isEmpty) return newValue.copyWith(text: '', selection: const TextSelection.collapsed(offset: 0));
+    double value = double.parse(cleanText);
+    final formatter = NumberFormat.currency(locale: 'id', symbol: '', decimalDigits: 0);
+    String newText = formatter.format(value).trim();
+    return newValue.copyWith(text: newText, selection: TextSelection.collapsed(offset: newText.length));
   }
 }

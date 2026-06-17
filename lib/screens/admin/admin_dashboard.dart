@@ -6,6 +6,7 @@ import 'manage_doa_screen.dart';
 import 'manage_kajian_screen.dart';
 import 'manage_jadwal_screen.dart';
 import 'manage_buletin_screen.dart';
+import '../dashboard/transparency_dashboard.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -125,14 +126,6 @@ class AdminDashboard extends StatelessWidget {
                 ),
                 _adminCard(
                   context,
-                  'Data Santri',
-                  'Database & Akademik',
-                  Icons.school_rounded,
-                  Colors.orange,
-                  () {},
-                ),
-                _adminCard(
-                  context,
                   'Kelola Doa',
                   'Update doa harian',
                   Icons.menu_book_rounded,
@@ -146,14 +139,6 @@ class AdminDashboard extends StatelessWidget {
                   Icons.event_note_rounded,
                   const Color(0xFF1B5E20),
                   () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ManageJadwalScreen())),
-                ),
-                _adminCard(
-                  context,
-                  'Laporan Kas',
-                  'Transparansi Dana',
-                  Icons.account_balance_wallet_rounded,
-                  Colors.purple,
-                  () {},
                 ),
                 _adminCard(
                   context,

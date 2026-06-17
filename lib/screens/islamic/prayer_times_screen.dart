@@ -219,9 +219,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final masehiDate = DateFormat('EEEE, dd MMMM yyyy', 'id_ID').format(now);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Jadwal Sholat'),
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
       ),
       body: _isLoading
@@ -401,24 +402,32 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Widget _prayerRow(String name, String time, IconData icon, bool isActive) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: isActive ? Colors.green[50] : Colors.transparent,
+        color: isActive 
+            ? (isDark ? Colors.green.withOpacity(0.2) : Colors.green[50]) 
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
-        border: isActive ? Border.all(color: Colors.green[200]!) : null,
+        border: isActive ? Border.all(color: isDark ? Colors.green[700]! : Colors.green[200]!) : null,
       ),
       child: Row(
         children: [
-          Icon(icon, color: isActive ? Colors.green[700] : Colors.grey[600]),
+          Icon(
+            icon, 
+            color: isActive 
+                ? (isDark ? Colors.green[400] : Colors.green[700]) 
+                : (isDark ? Colors.white70 : Colors.grey[600]),
+          ),
           const SizedBox(width: 16),
           Text(
             name,
             style: TextStyle(
               fontSize: 16,
               fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-              color: isActive ? Colors.green[900] : Colors.black87,
+              color: isDark ? Colors.white : Colors.black87,
             ),
           ),
           const Spacer(),
@@ -427,13 +436,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-              color: isActive ? Colors.green[900] : Colors.black87,
+              color: isDark ? Colors.white : Colors.black87,
             ),
           ),
           const SizedBox(width: 16),
           Icon(
             Icons.notifications_active_outlined,
-            color: isActive ? Colors.green[600] : Colors.grey[400],
+            color: isActive 
+                ? (isDark ? Colors.green[400] : Colors.green[600]) 
+                : (isDark ? Colors.white38 : Colors.grey[400]),
             size: 20,
           ),
         ],

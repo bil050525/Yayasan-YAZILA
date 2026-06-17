@@ -87,7 +87,7 @@ class _ManageProgramsScreenState extends State<ManageProgramsScreen> {
                   id: item?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
                   title: titleController.text,
                   description: descController.text,
-                  category: 'Sosial',
+                  category: 'Umum',
                   imageUrl: selectedImagePath,
                   targetAmount: double.tryParse(targetController.text) ?? 50000000,
                   collectedAmount: double.tryParse(collectedController.text) ?? 0,

@@ -43,15 +43,16 @@ class EducationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
           // 1. Header Dinamis (SliverAppBar)
           SliverAppBar(
             expandedHeight: 220,
             pinned: true,
-            backgroundColor: const Color(0xFF1B5E20),
+            backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
             iconTheme: const IconThemeData(color: Colors.white),
             flexibleSpace: FlexibleSpaceBar(
               title: const Text('Lembaga Pendidikan Kami', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
@@ -92,6 +93,7 @@ class EducationScreen extends StatelessWidget {
   }
 
   Widget _buildPublicShowcase(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -100,9 +102,13 @@ class EducationScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Katalog Sekolah',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 18, 
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
               ),
               TextButton.icon(
                 onPressed: () {
@@ -129,6 +135,7 @@ class EducationScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: AppTheme.premiumShadowDecoration(context).copyWith(
                   borderRadius: BorderRadius.circular(12),
+                  color: Theme.of(context).cardColor,
                 ),
                 child: Material(
                   color: Colors.transparent,
@@ -136,14 +143,6 @@ class EducationScreen extends StatelessWidget {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: () {
-                      // 4. Implementasi Logika Terminal
-                      print("--------------------------------------------------");
-                      print("[AKSI PENGGUNA] Membuka Profil Sekolah");
-                      print("Lembaga yang dipilih : ${school['name']}");
-                      print("Status Akreditasi    : A");
-                      print("Arah Navigasi        : Memuat halaman SchoolDetailScreen()");
-                      print("--------------------------------------------------");
-                      
                       Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -167,7 +166,7 @@ class EducationScreen extends StatelessWidget {
                               errorBuilder: (context, error, stackTrace) => Container(
                                 width: 100,
                                 height: 100,
-                                color: Colors.grey[200],
+                                color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[200],
                                 child: Icon(school['icon'], size: 40, color: school['color']),
                               ),
                             ),
@@ -186,13 +185,16 @@ class EducationScreen extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         school['name'],
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold, 
+                                          fontSize: 15,
+                                          color: isDark ? Colors.white : Colors.black,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    // 3. Sentuhan Ekstra: Pita/Badge Pendaftaran Buka
-                                    if (index < 2) // Simulasi pendaftaran buka untuk TK dan SDIT
+                                    if (index < 2) 
                                       Container(
                                         margin: const EdgeInsets.only(left: 4),
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -207,27 +209,26 @@ class EducationScreen extends StatelessWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   'Akreditasi A',
-                                  style: TextStyle(color: Colors.green[700], fontSize: 11, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: isDark ? Colors.green[400] : Colors.green[700], fontSize: 11, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   school['description'],
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.grey, fontSize: 11, height: 1.4),
+                                  style: TextStyle(color: isDark ? Colors.white60 : Colors.grey, fontSize: 11, height: 1.4),
                                 ),
                                 const SizedBox(height: 8),
                                 
-                                // 3. Tombol Aksi di Pojok
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Text(
                                       'Lihat Profil & Fasilitas',
-                                      style: TextStyle(color: Theme.of(context).primaryColor, fontSize: 11, fontWeight: FontWeight.w600),
+                                      style: TextStyle(color: isDark ? Colors.green[400] : Theme.of(context).primaryColor, fontSize: 11, fontWeight: FontWeight.w600),
                                     ),
                                     const SizedBox(width: 4),
-                                    Icon(Icons.arrow_forward, size: 14, color: Theme.of(context).primaryColor),
+                                    Icon(Icons.arrow_forward, size: 14, color: isDark ? Colors.green[400] : Theme.of(context).primaryColor),
                                   ],
                                 ),
                               ],

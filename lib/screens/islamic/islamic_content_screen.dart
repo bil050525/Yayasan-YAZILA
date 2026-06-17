@@ -68,13 +68,15 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return DefaultTabController(
       length: 2,
       initialIndex: widget.initialTabIndex,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F9FA),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text('Kajian & Doa'),
+          backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
           elevation: 0,
           bottom: const TabBar(
             labelColor: Colors.white,
@@ -101,8 +103,9 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
   // BAGIAN 1: DOA HARIAN
   // ==========================================
   Widget _buildDoaList() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     if (_isLoadingDoa) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.green));
     }
 
     final filteredDoas = _allDoas.where((doa) {
@@ -118,9 +121,10 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.white,
+            color: isDark ? const Color(0xFF1F1F1F) : Colors.white,
             child: TextField(
               controller: _searchController,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
               onChanged: (value) {
                 setState(() {
                   _searchQuery = value;
@@ -128,6 +132,7 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
               },
               decoration: InputDecoration(
                 hintText: 'Cari doa harian...',
+                hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey),
                 prefixIcon: const Icon(Icons.search, color: Colors.green),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -141,7 +146,7 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
                       )
                     : null,
                 filled: true,
-                fillColor: Colors.grey[100],
+                fillColor: isDark ? const Color(0xFF2C2C2C) : Colors.grey[100],
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
@@ -165,9 +170,16 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Theme(
-                          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                          data: Theme.of(context).copyWith(
+                            dividerColor: Colors.transparent,
+                            textTheme: TextTheme(
+                              titleMedium: TextStyle(color: isDark ? Colors.white : Colors.black87),
+                            ),
+                          ),
                           child: ExpansionTile(
-                            title: Text(doa.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            iconColor: isDark ? Colors.white70 : Colors.black54,
+                            collapsedIconColor: isDark ? Colors.white38 : Colors.black54,
+                            title: Text(doa.title, style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87)),
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(16),
@@ -176,19 +188,19 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
                                   children: [
                                     Text(
                                       doa.arabic,
-                                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
                                       textAlign: TextAlign.right,
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
                                       doa.latin,
-                                      style: const TextStyle(fontStyle: FontStyle.italic, color: Colors.grey),
+                                      style: TextStyle(fontStyle: FontStyle.italic, color: isDark ? Colors.white60 : Colors.grey[600]),
                                       textAlign: TextAlign.left,
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
                                       '"${doa.translation}"',
-                                      style: TextStyle(fontSize: 13, color: Colors.grey[800]),
+                                      style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : Colors.grey[800]),
                                       textAlign: TextAlign.left,
                                     ),
                                   ],
@@ -372,6 +384,7 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
   }
 
   Widget _buildCategoryFilterChips() {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -392,10 +405,10 @@ class _IslamicContentScreenState extends State<IslamicContentScreen> {
               },
               selectedColor: Colors.green[700],
               labelStyle: TextStyle(
-                color: isSelected ? Colors.white : Colors.green[800],
+                color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.green[800]),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
-              backgroundColor: Colors.green[50],
+              backgroundColor: isDark ? const Color(0xFF2C2C2C) : Colors.green[50],
               side: BorderSide.none,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             ),

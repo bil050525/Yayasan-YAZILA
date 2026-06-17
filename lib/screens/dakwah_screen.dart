@@ -66,33 +66,40 @@ class _DakwahScreenState extends State<DakwahScreen> {
         maxChildSize: 0.9,
         minChildSize: 0.5,
         expand: false,
-        builder: (context, scrollController) => SingleChildScrollView(
-          controller: scrollController,
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(buletin.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text('Oleh: ${buletin.author} • ${buletin.date}', style: TextStyle(color: Colors.grey[600], fontSize: 13)),
-              const Divider(height: 32),
-              Text(buletin.content, style: const TextStyle(fontSize: 16, height: 1.6)),
-            ],
-          ),
-        ),
+        builder: (context, scrollController) {
+          final bool isDarkModal = Theme.of(context).brightness == Brightness.dark;
+          return Container(
+            color: Theme.of(context).cardColor,
+            child: SingleChildScrollView(
+              controller: scrollController,
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(buletin.title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDarkModal ? Colors.white : Colors.black)),
+                  const SizedBox(height: 8),
+                  Text('Oleh: ${buletin.author} • ${buletin.date}', style: TextStyle(color: isDarkModal ? Colors.white60 : Colors.grey[600], fontSize: 13)),
+                  Divider(height: 32, color: isDarkModal ? Colors.white10 : Colors.grey[200]),
+                  Text(buletin.content, style: TextStyle(fontSize: 16, height: 1.6, color: isDarkModal ? Colors.white70 : Colors.black87)),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F9FA),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text("Pusat Dakwah", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          backgroundColor: const Color(0xFF1B5E20),
+          backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
           elevation: 0,
           leading: const BackButton(color: Colors.white),
           bottom: const TabBar(
@@ -147,7 +154,7 @@ class _DakwahScreenState extends State<DakwahScreen> {
                                     children: [
                                       const Icon(Icons.person, size: 14, color: Colors.grey),
                                       const SizedBox(width: 5),
-                                      Text(item.speaker, style: TextStyle(fontSize: 12, color: Colors.grey[800])),
+                                      Text(item.speaker, style: TextStyle(fontSize: 12, color: isDark ? Colors.white70 : Colors.grey[800])),
                                     ],
                                   ),
                                   const SizedBox(height: 4),
@@ -155,7 +162,7 @@ class _DakwahScreenState extends State<DakwahScreen> {
                                     children: [
                                       const Icon(Icons.access_time, size: 14, color: Colors.grey),
                                       const SizedBox(width: 5),
-                                      Text(item.time, style: TextStyle(fontSize: 12, color: Colors.grey[800])),
+                                      Text(item.time, style: TextStyle(fontSize: 12, color: isDark ? Colors.white70 : Colors.grey[800])),
                                     ],
                                   ),
                                   const SizedBox(height: 4),
@@ -163,7 +170,7 @@ class _DakwahScreenState extends State<DakwahScreen> {
                                     children: [
                                       const Icon(Icons.location_on, size: 14, color: Colors.grey),
                                       const SizedBox(width: 5),
-                                      Text(item.location, style: TextStyle(fontSize: 12, color: Colors.grey[800])),
+                                      Text(item.location, style: TextStyle(fontSize: 12, color: isDark ? Colors.white70 : Colors.grey[800])),
                                     ],
                                   ),
                                 ],
@@ -205,15 +212,14 @@ class _DakwahScreenState extends State<DakwahScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(item.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                                const SizedBox(height: 8),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text("Oleh: ${item.author}", style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-                                    Text(item.date, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                                    Text("Oleh: ${item.author}", style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey[600])),
+                                    Text(item.date, style: TextStyle(fontSize: 12, color: isDark ? Colors.white60 : Colors.grey[600])),
                                   ],
                                 ),
-                                Divider(height: 24, thickness: 1, color: Colors.grey[200]),
+                                Divider(height: 24, thickness: 1, color: isDark ? Colors.white10 : Colors.grey[200]),
                                 SizedBox(
                                   width: double.infinity,
                                   child: TextButton.icon(
