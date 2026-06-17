@@ -27,29 +27,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  late final List<Widget> _pages;
-
-  @override
-  void initState() {
-    super.initState();
-    _pages = [
-      _HomeContent(onTabChanged: (index) {
-        setState(() {
-          _currentIndex = index;
-        });
-      }),
-      const DonasiScreenCatalog(),
-      const ProfileScreen(),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
+      body: _buildPage(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
@@ -65,7 +46,25 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  Widget _buildPage() {
+    switch (_currentIndex) {
+      case 0:
+        return _HomeContent(onTabChanged: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        });
+      case 1:
+        return const DonasiScreenCatalog();
+      case 2:
+        return const ProfileScreen();
+      default:
+        return const SizedBox();
+    }
+  }
 }
+
 
 class _HomeContent extends StatelessWidget {
   final Function(int) onTabChanged;
